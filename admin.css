@@ -33,6 +33,8 @@ body.wide{--bg:#f3f4f7;--line:#e6eaf1;--ink:#101c33;--muted:#5d6980;--soft:0 1px
 /* see-through logos */
 .wide .ring .disc{fill:#fff;stroke:none;filter:drop-shadow(0 3px 5px rgba(16,28,51,.14))}.ring .wm{opacity:.1}.wide .ring svg{width:128px;height:128px;overflow:visible}.wide .ring .big{font-size:25px}.wide .ring text{font-size:10.5px;fill:#465370}.wide .ring text.big{fill:var(--ink)}
 .ring .wm.co{opacity:.22}.ring .wm[href*="pg.svg"],.ring .wm[href*="abudawood"]{opacity:.15}
-/* clearer company logos, with a white halo that keeps the numbers readable */
-.ring .wm.co{opacity:.5}.ring .wm[href*="pg.svg"],.ring .wm[href*="abudawood"]{opacity:.42}
-.wide .ring .co~text{paint-order:stroke;stroke:#fff;stroke-opacity:.75;stroke-width:1.8px;stroke-linejoin:round;fill:#33415f;font-weight:600}.wide .ring .co~text.big{stroke-width:2.6px;fill:var(--ink);font-weight:700}
+/* project cards: name on top, the real logo beside its circle */
+.wide .rings.pjs{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.wide .ring.pj{display:grid;grid-template:"n n" auto "l c" 116px "s s" auto/1fr 1fr;gap:8px 14px;padding:16px 18px 14px;text-align:start;justify-items:center;align-items:center}
+.pj b{grid-area:n;justify-self:start}.pj span{grid-area:s;justify-self:start}.wide .pj svg{grid-area:c;width:112px;height:112px;margin:0}.pj img{grid-area:l;width:100%;height:96px;object-fit:contain}
+@media(max-width:760px){.wide .rings.pjs{grid-template-columns:1fr}.pj img{max-width:130px}}
