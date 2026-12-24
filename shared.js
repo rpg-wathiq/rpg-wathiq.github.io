@@ -2,6 +2,8 @@
 "use strict";
 // Public values only: the publishable key is made for browsers; the data is protected by the server rules.
 const SB_URL="https://qbuuexdpzdwhewnmqzim.supabase.co",SB_KEY="sb_publishable_B9BckbHSLkPW9kNwZqELpg_mvHXC4p7";
+// Server function names (one place, so a staging copy can be pointed elsewhere).
+const FN={staff:"staff",read:"read"};
 const DOCS={
   id_sa:{ar:"هوية المواطن",en:"Citizen ID (national ID)",har:"هويتك الجديدة السارية، واضحة وتاريخ الانتهاء ظاهر عليها. خذها من أبشر، أو صوّر البطاقة نفسها إذا تاريخ الانتهاء مكتوب عليها. المنتهية أو اللي بدون تاريخ انتهاء ما تنقبل.",hen:"Your new, valid ID: clear, with the expiry date showing. Take it from Absher, or photograph the card itself if the expiry date is printed on it. Expired IDs, or IDs without an expiry date, are not accepted."},
   id_ex:{ar:"هوية المقيم",en:"Resident ID (Iqama)",har:"إقامتك الجديدة السارية، واضحة وتاريخ الانتهاء ظاهر عليها. خذها من أبشر، أو صوّر البطاقة نفسها إذا تاريخ الانتهاء مكتوب عليها. المنتهية أو اللي بدون تاريخ انتهاء ما تنقبل.",hen:"Your new, valid Iqama: clear, with the expiry date showing. Take it from Absher, or photograph the card itself if the expiry date is printed on it. Expired IDs, or IDs without an expiry date, are not accepted."},
@@ -17,6 +19,7 @@ const statusOf=r=>{const n=needDocs(r.nat,r.marital);return n.some(k=>r.docs[k]?
 // Every request was checked by the server before it arrived, so it is complete unless the owner asks for a new upload.
 const STATUS={approved:["مكتمل","Complete","ok"],rejected:["مطلوب إعادة رفع","Re-upload needed","no"]};
 const $=s=>document.querySelector(s);
+const kids=(n,...k)=>n.replaceChildren(...k.flat().filter(x=>x!=null&&x!==false));
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==="on")for(const[n,f]of Object.entries(v))e.addEventListener(n,f);else if(a in e&&a!=="list")e[a]=v;else if(v!=null)e.setAttribute(a,v)}e.append(...k.flat().filter(x=>x!=null));return e};
 const enc=new TextEncoder();
 const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
@@ -67,12 +70,12 @@ function linkProblem(kind,d,id){const n=digits(id.id_number);if(kind==="address"
 // Family size is counted from the register only: the head plus everyone listed with them.
 const maritalOf=r=>r.nat==="sa"?(r.marital==="married"?"متزوج":"أعزب"):"غير مطلوب";
 function familyOf(r){if(r.nat!=="sa"||r.marital!=="married")return null;const f=rd(r,"family"),h=digits(f.head_id),m=(f.members||[]).filter(x=>!h||digits(x.id_number)!==h);if(!m.length)return null;const wives=m.filter(x=>/زوج[ةه]/.test(x.relation)).length,kids=m.filter(x=>/ابن|بنت|ولد|طفل/.test(x.relation)).length;return{total:m.length+1,wives,kids,others:m.length-wives-kids}}
-const familyText=r=>{const f=familyOf(r);return f?["رب الأسرة",f.wives?`زوجات: ${f.wives}`:"",f.kids?`أبناء وبنات: ${f.kids}`:"",f.others?`آخرون: ${f.others}`:""].filter(Boolean).join("، "):""};
+const familyText=(r,e)=>{const f=familyOf(r);return f?(e?["Head of family",f.wives?`wives: ${f.wives}`:"",f.kids?`children: ${f.kids}`:"",f.others?`others: ${f.others}`:""].filter(Boolean).join(", "):["رب الأسرة",f.wives?`زوجات: ${f.wives}`:"",f.kids?`أبناء وبنات: ${f.kids}`:"",f.others?`آخرون: ${f.others}`:""].filter(Boolean).join("، ")):""};
 // The official name on the ID or Iqama is the one used everywhere.
 const nameOf=r=>rd(r,"id").name_ar||rd(r,"id").name_en||r.name;
 // Things management should look at before approving
-function flags(r){return[...(r.listNote?[r.listNote]:[]),...ownFlags(r)]}
-function ownFlags(r){const o=[],i=rd(r,"id"),w=rd(r,"address"),f=rd(r,"family");for(const k of needDocs(r.nat,r.marital)){const miss=READ[kindOf(k)].filter(([x])=>!String(r.docs[k].data?.[x]||"").trim()).map(x=>x[1]);if(miss.length)o.push(`ناقص من ${DOCS[k].ar}: ${miss.join("، ")}`)}
+function flags(r){return[...(r.listNote?[Array.isArray(r.listNote)?r.listNote[0]:r.listNote]:[]),...ownFlags(r)]}
+function ownFlags(r){const o=[],i=rd(r,"id"),w=rd(r,"address"),f=rd(r,"family");for(const k of needDocs(r.nat,r.marital)){const miss=READ[kindOf(k)].filter(([x])=>!String(r.docs[k]?.data?.[x]||"").trim()).map(x=>x[1]);if(miss.length)o.push(`ناقص من ${DOCS[k].ar}: ${miss.join("، ")}`)}
   if(r.name&&(i.name_ar||i.name_en)&&!matchesId(r.name,i))o.push(`الاسم اللي كتبه الموظف يختلف عن الهوية: ${r.name}`);
   if(i.id_expiry&&/^\d{4}-\d\d-\d\d$/.test(i.id_expiry)&&i.id_expiry<new Date().toISOString().slice(0,10))o.push("الهوية منتهية");
   if(w.holder_id&&linkProblem("address",w,{...i,id_number:r.idno}))o.push("إثبات العنوان ما يطابق الهوية");
