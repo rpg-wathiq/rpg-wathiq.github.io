@@ -9,8 +9,10 @@ const onDuty=()=>roster.filter(x=>x.active),isDone=x=>!!x.sent&&statusOf(x.sent)
 function linkRoster(){const id={},code={};for(const x of roster){x.sent=null;id[x.id_number]=x;code[x.emp_code]=x}
   for(const r of rows){r.listNote="";if(!roster.length)continue;const x=id[r.idno]||code[r.empno];if(!x){r.listNote="الموظف غير موجود في ملف الموظفين";continue}
     x.sent=r;if(!id[r.idno])r.listNote=`رقم الهوية في ملف الموظفين مختلف: ${x.id_number}`;else if(x.emp_code!==r.empno)r.listNote=`الرقم الوظيفي في ملف الموظفين مختلف: ${x.emp_code}`;else if(!x.active)r.listNote="الموظف في الملف مو على رأس العمل"}}
-function ring(name,l,go){const n=l.length,d=l.filter(isDone).length,p=n?d/n:0,C=2*Math.PI*42,pc=p&&p<.01?"أقل من 1%":Math.floor(p*100)+"%",b=el("button",{type:"button",className:"ring","aria-label":`${name}: مكتمل ${d} من ${n}، متبقي ${n-d}`,on:{click:go}});
-  b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="v" cx="50" cy="50" r="42" stroke-dasharray="${Math.max(p*C,3)} ${C}" transform="rotate(-90 50 50)"/>`:""}<text x="50" y="51" class="big">${d}</text><text x="50" y="67">من ${n}</text></svg>`;
+// Faint logo inside each circle. A project shows its own company logo once its file is in logos/; until then, RPG.
+const LOGO={};
+function ring(name,l,go,logo){const n=l.length,d=l.filter(isDone).length,p=n?d/n:0,C=2*Math.PI*42,pc=p&&p<.01?"أقل من 1%":Math.floor(p*100)+"%",b=el("button",{type:"button",className:"ring","aria-label":`${name}: مكتمل ${d} من ${n}، متبقي ${n-d}`,on:{click:go}});
+  b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="disc" cx="50" cy="50" r="38"/>${logo?`<image class="wm" href="${logo}" x="23" y="23" width="54" height="54"/>`:""}<circle cx="50" cy="50" r="42"/>${d?`<circle class="v" cx="50" cy="50" r="42" stroke-dasharray="${Math.max(p*C,3)} ${C}" transform="rotate(-90 50 50)"/>`:""}<text x="50" y="51" class="big">${d}</text><text x="50" y="67">من ${n}</text></svg>`;
   b.append(el("b",{},name),el("span",{},n===d?"✓ مكتمل":`متبقي ${n-d} · ${pc}`));return b}
 // The summary at the top: overall progress of everyone on duty.
 function hero(l){const n=l.length,d=l.filter(isDone).length,p=d/n,C=2*Math.PI*42,pc=d&&p<.01?"<1%":Math.floor(p*100)+"%",b=el("section",{className:"hero","aria-label":`مكتمل ${d} من ${n}`});
@@ -19,7 +21,7 @@ function hero(l){const n=l.length,d=l.filter(isDone).length,p=d/n,C=2*Math.PI*42
 function groups(l,k){const m=new Map();for(const x of l){const v=x[k]||"غير محدد";m.has(v)?m.get(v).push(x):m.set(v,[x])}return[...m].sort((a,b)=>(a[0]===MANY)-(b[0]===MANY)||b[1].length-a[1].length)}
 const inPath=()=>onDuty().filter(x=>path.every(([k,v])=>(x[k]||"غير محدد")===v));
 const step=(k,v)=>{path.push([k,v]);only="";drawDash();$("#dash").scrollIntoView({block:"start"})};
-const rings=(l,k)=>el("div",{className:"rings"},groups(l,k).map(([v,g])=>ring(labelOf(k,v),g,()=>step(k,v))));
+const rings=(l,k)=>el("div",{className:"rings"},groups(l,k).map(([v,g])=>ring(labelOf(k,v),g,()=>step(k,v),k==="manager"?"":k==="project"&&LOGO[v]||"logo.png")));
 function drawDash(){const box=$("#dash");box.hidden=!roster.length;if(!roster.length)return;const l=inPath(),left=LEVELS.filter(k=>!path.some(p=>p[0]===k)),k=left[0],d=l.filter(isDone).length;
   const get=el("button",{className:"btn",disabled:d===l.length,on:{click:()=>work(async()=>leftBook(l),`Waththiq_Remaining_${day()}.xlsx`)}},icon("down"),"إكسل المتبقين");
   if(!path.length)return box.replaceChildren(el("div",{className:"row",style:"justify-content:space-between"},el("h2",{style:"margin:0"},"المشاريع"),get),rings(l,"project"),el("hr",{className:"split"}),el("h2",{style:"margin:0"},"المناطق"),rings(l,"region"));

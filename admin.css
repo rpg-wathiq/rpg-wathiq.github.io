@@ -30,3 +30,5 @@ body.wide{--bg:#f3f4f7;--line:#e6eaf1;--ink:#101c33;--muted:#5d6980;--soft:0 1px
 @media(max-width:760px){.wide main{padding:16px 14px 60px}.wide .card{padding:18px;border-radius:18px}.hero{padding:24px 20px;gap:20px;flex-direction:column;text-align:center;border-radius:20px}.hero svg{width:148px;height:148px}.hero p{margin-bottom:16px}.hero dl{justify-content:center}.hero dl div,.hero dl div:first-child{padding-inline:16px}.hero dd{font-size:28px}.hero dt{font-size:13px}.wide .rings{grid-template-columns:repeat(2,1fr);gap:10px}.wide #ctl .btn{padding:9px 12px;font-size:13.5px}}
 @media(prefers-reduced-motion:no-preference){.hero .v,.ring .v{animation:fill 1s cubic-bezier(.2,.7,.2,1) both}@keyframes fill{from{stroke-dasharray:0 270}}}
 @media(prefers-reduced-motion:reduce){.wide *{transition:none!important}}
+/* see-through logos */
+.wide .ring .disc{fill:#fff;stroke:none;filter:drop-shadow(0 3px 5px rgba(16,28,51,.14))}.ring .wm{opacity:.1}.wide .ring svg{width:128px;height:128px;overflow:visible}.wide .ring .big{font-size:25px}.wide .ring text{font-size:10.5px;fill:#465370}.wide .ring text.big{fill:var(--ink)}

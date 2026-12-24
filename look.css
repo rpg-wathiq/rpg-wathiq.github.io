@@ -22,3 +22,5 @@ body.staff{--bg:#f3f4f7;--line:#e6eaf1;--ink:#101c33;--muted:#5d6980;background:
 .staff .seg .btn{min-height:50px}.staff .btn.full{min-height:56px;border-radius:14px;font-size:18px}.staff .check input{accent-color:var(--navy)}
 .staff .card.done{background:linear-gradient(#f2fbf7,#e3f6ee);padding:44px 22px}.staff .card.done .tick{width:76px;height:76px;font-size:42px;margin-bottom:16px;box-shadow:0 14px 26px -12px rgba(13,107,76,.6)}
 @media(max-width:420px){.staff .card{padding:18px}.staff .doc{padding:15px}}
+.hero,.staff .hello{position:relative;overflow:hidden}.hero::after,.staff .hello::after{content:"";position:absolute;inset-block:-14%;inset-inline-end:3%;width:38%;background:url(logo.png) center/contain no-repeat;filter:brightness(0) invert(1);opacity:.08;pointer-events:none}.hero>*,.staff .hello>*{position:relative;z-index:1}
+@media(max-width:760px){.hero::after{inset-inline:15%;width:70%;opacity:.06}}
