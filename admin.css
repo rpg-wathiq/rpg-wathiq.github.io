@@ -32,3 +32,4 @@ body.wide{--bg:#f3f4f7;--line:#e6eaf1;--ink:#101c33;--muted:#5d6980;--soft:0 1px
 @media(prefers-reduced-motion:reduce){.wide *{transition:none!important}}
 /* see-through logos */
 .wide .ring .disc{fill:#fff;stroke:none;filter:drop-shadow(0 3px 5px rgba(16,28,51,.14))}.ring .wm{opacity:.1}.wide .ring svg{width:128px;height:128px;overflow:visible}.wide .ring .big{font-size:25px}.wide .ring text{font-size:10.5px;fill:#465370}.wide .ring text.big{fill:var(--ink)}
+.ring .wm.co{opacity:.22}.ring .wm[href*="pg.svg"],.ring .wm[href*="abudawood"]{opacity:.15}
