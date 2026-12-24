@@ -1,5 +1,7 @@
 "use strict";
 // Owner dashboard: progress circles from the management list. Projects > regions > supervisors > employees (or region first).
+const ICON={team:"M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15 4.7a3.5 3.5 0 0 1 0 6.6",file:"M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",refresh:"M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6",out:"M14 5H6v14h8M11 12h10M18 9l3 3-3 3",down:"M12 5v11M7.5 11.5 12 16l4.5-4.5M5 20h14",doc:"M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",folder:"M3 6h6l2 2.5h10V19H3z",trash:"M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5",lock:"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",open:"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2"};
+const icon=n=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),p=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");p.setAttribute("d",ICON[n]);s.append(p);return s};
 let roster=[],path=[],only="";const LEVELS=["project","region","manager"];
 const REGION={Central:"الوسطى",West:"الغربية",East:"الشرقية",South:"الجنوبية",North:"الشمالية"},MANY="أكثر من مشروع";
 const labelOf=(k,v)=>k==="region"?REGION[v]||v:k==="project"&&v==="HO"?"المكتب الرئيسي":v;
@@ -10,13 +12,17 @@ function linkRoster(){const id={},code={};for(const x of roster){x.sent=null;id[
 function ring(name,l,go){const n=l.length,d=l.filter(isDone).length,p=n?d/n:0,C=2*Math.PI*42,pc=p&&p<.01?"أقل من 1%":Math.floor(p*100)+"%",b=el("button",{type:"button",className:"ring","aria-label":`${name}: مكتمل ${d} من ${n}، متبقي ${n-d}`,on:{click:go}});
   b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="v" cx="50" cy="50" r="42" stroke-dasharray="${Math.max(p*C,3)} ${C}" transform="rotate(-90 50 50)"/>`:""}<text x="50" y="51" class="big">${d}</text><text x="50" y="67">من ${n}</text></svg>`;
   b.append(el("b",{},name),el("span",{},n===d?"✓ مكتمل":`متبقي ${n-d} · ${pc}`));return b}
+// The summary at the top: overall progress of everyone on duty.
+function hero(l){const n=l.length,d=l.filter(isDone).length,p=d/n,C=2*Math.PI*42,pc=d&&p<.01?"<1%":Math.floor(p*100)+"%",b=el("section",{className:"hero","aria-label":`مكتمل ${d} من ${n}`});
+  b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="v" cx="50" cy="50" r="42" stroke-dasharray="${Math.max(p*C,2)} ${C}" transform="rotate(-90 50 50)"/>`:""}<text x="50" y="54" class="pc" direction="ltr">${pc}</text><text x="50" y="66" class="lb">نسبة الاكتمال</text></svg>`;
+  b.append(el("div",{},el("h2",{},"تقدّم توثيق الموظفين"),el("p",{},`آخر تحديث ${new Date().toLocaleString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}`),el("dl",{},[["على رأس العمل",n],["مكتمل",d],["متبقي",n-d]].map(([t,v])=>el("div",{},el("dt",{},t),el("dd",{},v.toLocaleString("en-US")))))));return b}
 function groups(l,k){const m=new Map();for(const x of l){const v=x[k]||"غير محدد";m.has(v)?m.get(v).push(x):m.set(v,[x])}return[...m].sort((a,b)=>(a[0]===MANY)-(b[0]===MANY)||b[1].length-a[1].length)}
 const inPath=()=>onDuty().filter(x=>path.every(([k,v])=>(x[k]||"غير محدد")===v));
 const step=(k,v)=>{path.push([k,v]);only="";drawDash();$("#dash").scrollIntoView({block:"start"})};
 const rings=(l,k)=>el("div",{className:"rings"},groups(l,k).map(([v,g])=>ring(labelOf(k,v),g,()=>step(k,v))));
 function drawDash(){const box=$("#dash");box.hidden=!roster.length;if(!roster.length)return;const l=inPath(),left=LEVELS.filter(k=>!path.some(p=>p[0]===k)),k=left[0],d=l.filter(isDone).length;
-  const get=el("button",{className:"btn",disabled:d===l.length,on:{click:()=>work(async()=>leftBook(l),`Waththiq_Remaining_${day()}.xlsx`)}},"إكسل المتبقين");
-  if(!path.length)return box.replaceChildren(el("div",{className:"row",style:"justify-content:space-between"},el("h2",{style:"margin:0"},"المشاريع"),get),rings(l,"project"),el("h2",{style:"margin:22px 0 0"},"المناطق"),rings(l,"region"));
+  const get=el("button",{className:"btn",disabled:d===l.length,on:{click:()=>work(async()=>leftBook(l),`Waththiq_Remaining_${day()}.xlsx`)}},icon("down"),"إكسل المتبقين");
+  if(!path.length)return box.replaceChildren(el("div",{className:"row",style:"justify-content:space-between"},el("h2",{style:"margin:0"},"المشاريع"),get),rings(l,"project"),el("hr",{className:"split"}),el("h2",{style:"margin:0"},"المناطق"),rings(l,"region"));
   const crumb=(t,n)=>el("button",{type:"button",className:"crumb",disabled:n===path.length,on:{click:()=>{path=path.slice(0,n);only="";drawDash()}}},t);
   const head=el("div",{className:"row",style:"justify-content:space-between"},el("nav",{className:"row","aria-label":"المسار"},crumb("الرئيسية",0),path.map(([a,v],i)=>[el("span",{},"‹"),crumb(labelOf(a,v),i+1)]).flat()),el("div",{className:"row"},el("button",{className:"btn",on:{click:()=>{path.pop();only="";drawDash()}}},"رجوع"),get));
   const sum=el("p",{className:"sum"},`مكتمل ${d} من ${l.length} · متبقي ${l.length-d}`);
