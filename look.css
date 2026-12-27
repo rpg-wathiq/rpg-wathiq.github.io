@@ -6,3 +6,6 @@
 .staff .privacy{border-top:1px solid var(--line);margin-top:0;margin-bottom:14px}.staff .privacy ul{color:var(--muted);font-size:13.5px;line-height:1.8}
 .staff .how a.btn{margin-top:4px}
 @media(max-width:420px){.staff .card{padding:18px}.staff .doc{padding:14px}.staff .bar h1{font-size:18px}}
+/* What the system knows about the employee, shown after the number is typed. */
+.me{background:#f6fcf9;border:1px solid #a9dcc6;border-radius:14px;padding:6px 16px;margin:4px 0 12px}.me div{display:flex;justify-content:space-between;gap:14px;padding:9px 0}.me div+div{border-top:1px solid #dcefe6}.me span{color:var(--muted);flex:none}.me b{text-align:end}#who p{margin:4px 0 12px}#who .f{margin-bottom:12px}#me .btn{width:100%}
+#me>.f{margin-bottom:12px}#swap[hidden]{display:none}
