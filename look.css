@@ -11,3 +11,6 @@
 #me>.f{margin-bottom:12px}#swap[hidden]{display:none}
 [hidden]{display:none!important}.me .yes{color:#0b6b45;font-weight:700;margin:8px 0!important}.me .yes+div{border-top:1px solid #dcefe6}
 .refused{background:#fdecee;border:1px solid #efb4ba;border-radius:12px;color:var(--bad);padding:10px 14px;margin-top:12px}.refused p{margin:4px 0 0!important;color:inherit}
+/* Upload inside the admin dialog */
+body.embed header,body.embed .hello{display:none}body.embed main{padding-top:4px}
+iframe.embed{width:100%;height:min(68vh,720px);border:0;border-radius:14px;background:#f3f5f9;margin-top:12px}
