@@ -11,7 +11,10 @@
 .hero h2{margin:0;font-size:23px}.hero p{margin:2px 0 20px;color:#c9d5ea;font-size:14px}
 .hero dl{display:flex;margin:0;flex-wrap:wrap}.hero dl div{padding-inline:28px;border-inline-start:1px solid rgba(255,255,255,.18)}.hero dl div:first-child{padding-inline-start:0;border:0}
 .hero dt{font-size:13.5px;color:#c9d5ea}.hero dd{margin:0;font-size:34px;font-weight:700;line-height:1.25}
-/* KPI cards: each one filters the list */
+/* Numbers open the names behind them */
+.numb{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted rgba(255,255,255,.55);padding:0 4px;min-width:44px;min-height:44px;cursor:pointer}.numb:hover{border-bottom-color:#fff}.numb:focus-visible{border-radius:8px}
+.sum .link,.rank td .link{font-size:inherit;min-width:32px;min-height:32px}#pq{margin-top:14px}.btn.full{width:100%;margin-top:10px}
+/* KPI cards: each one opens its names */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
 .kpi{font:inherit;text-align:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:2px;cursor:pointer;color:var(--ink);box-shadow:0 1px 2px rgba(16,28,51,.04);transition:border-color .15s,box-shadow .15s}
 .kpi:hover:not(:disabled){border-color:#b9c4d6;box-shadow:var(--sh)}.kpi:disabled{cursor:default}.kpi.on{border-color:var(--navy);box-shadow:var(--focus)}
