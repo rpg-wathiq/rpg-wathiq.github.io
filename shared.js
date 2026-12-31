@@ -3,7 +3,7 @@
 // Public values only: the publishable key is made for browsers; the data is protected by the server rules.
 const SB_URL="https://qbuuexdpzdwhewnmqzim.supabase.co",SB_KEY="sb_publishable_B9BckbHSLkPW9kNwZqELpg_mvHXC4p7";
 // Server function names (one place, so a staging copy can be pointed elsewhere).
-const FN={staff:"staff",read:"read"};
+const FN={staff:"staff",read:"read",exempt:"exempt"};
 const DOCS={
   id_sa:{ar:"هوية المواطن",en:"Citizen ID (national ID)",har:"هويتك الجديدة السارية، واضحة وتاريخ الانتهاء ظاهر عليها. خذها من أبشر، أو صوّر البطاقة نفسها إذا تاريخ الانتهاء مكتوب عليها. المنتهية أو اللي بدون تاريخ انتهاء ما تنقبل.",hen:"Your new, valid ID: clear, with the expiry date showing. Take it from Absher, or photograph the card itself if the expiry date is printed on it. Expired IDs, or IDs without an expiry date, are not accepted."},
   id_ex:{ar:"هوية المقيم",en:"Resident ID (Iqama)",har:"إقامتك الجديدة السارية، واضحة وتاريخ الانتهاء ظاهر عليها. خذها من أبشر، مو من توكلنا، أو صوّر البطاقة نفسها إذا تاريخ الانتهاء مكتوب عليها. المنتهية أو اللي بدون تاريخ انتهاء ما تنقبل.",hen:"Your new, valid Iqama: clear, with the expiry date showing. Take it from Absher, not Tawakkalna, or photograph the card itself if the expiry date is printed on it. Expired IDs, or IDs without an expiry date, are not accepted."},
